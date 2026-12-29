@@ -2,7 +2,7 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from rust_mimic.linked_list import LinkedListLeaf
+from rust_mimic.linked_list._linked_list_leaf import LinkedListLeaf
 from tests.test_linked_list import make
 
 
