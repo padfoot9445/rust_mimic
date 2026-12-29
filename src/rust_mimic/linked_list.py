@@ -39,8 +39,7 @@ class LinkedListLeaf[T](LinkedList[T]):
         return LinkedListLeaf[V]()
 
     def __iter__(self) -> Iterator[T]:
-        return
-        yield  # required here to make python treat this as a generator still
+        yield from ()
 
     @property
     def child(self):
