@@ -21,6 +21,17 @@ class LinkedList[T](Functor[T], Composable, Iterable[T]):
     @abstractmethod
     def child(self) -> LinkedList[T]: ...
 
+    def find(self, predicate: Callable[[T], bool]) -> LinkedListNode[T]:
+        x = self.try_find(predicate)
+        if x is None:
+            raise ValueError(
+                f"Could not find anything matching predicate {predicate} in linked list {x}"
+            )
+        return x
+
+    @abstractmethod
+    def try_find(self, predicate: Callable[[T], bool]) -> LinkedListNode[T] | None: ...
+
 
 @dataclass
 class LinkedListLeaf[T](LinkedList[T]):
@@ -34,6 +45,9 @@ class LinkedListLeaf[T](LinkedList[T]):
     @property
     def child(self):
         return self
+
+    def try_find(self, predicate: Callable[[T], bool]) -> None:
+        return None
 
 
 @dataclass
@@ -55,3 +69,9 @@ class LinkedListNode[T](LinkedList[T]):
     def __iter__(self) -> Iterator[T]:
         yield self.data
         yield from self.child
+
+    def try_find(self, predicate: Callable[[T], bool]) -> LinkedListNode[T] | None:
+        if predicate(self.data):
+            return self
+        else:
+            return self.child.try_find(predicate)
