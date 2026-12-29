@@ -6,7 +6,7 @@ from rust_mimic.linked_list._linked_list import LinkedList
 
 @dataclass
 class LinkedListNode[T](LinkedList[T]):
-    data: T
+    value: T
     _child: LinkedList[T]
 
     @property
@@ -18,14 +18,14 @@ class LinkedListNode[T](LinkedList[T]):
         self._child = value
 
     def map[V](self, fn: Callable[[T], V]) -> LinkedListNode[V]:
-        return LinkedListNode(fn(self.data), self.child.map(fn))
+        return LinkedListNode(fn(self.value), self.child.map(fn))
 
     def __iter__(self) -> Iterator[T]:
-        yield self.data
+        yield self.value
         yield from self.child
 
     def try_find(self, predicate: Callable[[T], bool]) -> LinkedListNode[T] | None:
-        if predicate(self.data):
+        if predicate(self.value):
             return self
         else:
             return self.child.try_find(predicate)

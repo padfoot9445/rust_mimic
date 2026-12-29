@@ -8,7 +8,7 @@ SIZE = sys.getrecursionlimit() * 2
 
 
 def test_construction_is_not_recursive():
-    assert make(*range(SIZE)).data == 0
+    assert make(*range(SIZE)).value == 0
 
 
 @pytest.mark.xfail(raises=RecursionError, strict=True, reason="recursive __iter__")
