@@ -2,11 +2,10 @@ from abc import abstractmethod
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from rust_mimic.cell import Composable
+from rust_mimic.functor import Functor
 lazy from rust_mimic.linked_list._linked_list_leaf import LinkedListLeaf
 lazy from rust_mimic.linked_list._linked_list_node import LinkedListNode
-
-from ..cell import Composable
-from ..functor import Functor
 
 
 @dataclass

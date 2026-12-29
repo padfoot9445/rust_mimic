@@ -1,8 +1,8 @@
 lazy from collections.abc import Callable
 lazy from dataclasses import dataclass, field
 
-lazy from .composable import Composable
-lazy from .functor import MutFunctor
+lazy from rust_mimic.composable import Composable
+lazy from rust_mimic.functor import MutFunctor
 
 MISSING = sentinel("MISSING")
 
