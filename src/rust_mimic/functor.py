@@ -1,3 +1,4 @@
+from abc import abstractmethod
 lazy from collections.abc import Callable
 lazy from typing import Protocol
 
@@ -7,4 +8,5 @@ class Functor[T](Protocol):
 
 
 class MutFunctor[T](Functor[T]):
+    @abstractmethod
     def map_mut(self, fn: Callable[[T], T]) -> None: ...
