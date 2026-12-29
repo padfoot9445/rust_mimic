@@ -4,8 +4,8 @@ from typing import Any
 import pytest
 
 from rust_mimic.linked_list import LinkedList
-from rust_mimic.linked_list._linked_list_node import LinkedListNode
 from rust_mimic.linked_list._linked_list_leaf import LinkedListLeaf
+from rust_mimic.linked_list._linked_list_node import LinkedListNode
 from tests.test_linked_list import make
 
 
