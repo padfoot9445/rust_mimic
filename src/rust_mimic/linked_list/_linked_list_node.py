@@ -25,7 +25,7 @@ class LinkedListNode[T](LinkedList[T]):
         return out
 
     def __iter__(self) -> Iterator[T]:
-        cursor = self
+        cursor: LinkedList[T] = self
         while is_node(cursor):
             yield cursor.value
             cursor = cursor.child
