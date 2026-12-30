@@ -25,6 +25,9 @@ class LinkedListLeaf[T](LinkedList[T]):
     def find(self, predicate: Callable[[T], bool]) -> Null[LinkedListNode[T]]:
         return Null()
 
+    def _find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]:
+        return []
+
     def map_mut(self, fn: Callable[[T], T]) -> None:
         return None
 

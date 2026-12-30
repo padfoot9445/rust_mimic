@@ -35,6 +35,13 @@ class LinkedList[T](Functor[T], Composable, Iterable[T]):
 
     @abstractmethod
     def find(self, predicate: Callable[[T], bool]) -> Option[LinkedListNode[T]]: ...
+    def find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]:
+        x = self._find_all(predicate)
+        x.reverse()
+        return x
+
+    @abstractmethod
+    def _find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]: ...
     @abstractmethod
     def is_node(self) -> bool: ...
     @abstractmethod

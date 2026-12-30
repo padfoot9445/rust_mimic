@@ -32,6 +32,12 @@ class LinkedListNode[T](LinkedList[T]):
         else:
             return self.child.find(predicate)
 
+    def _find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]:
+        child_all = self.child._find_all(predicate)
+        if predicate(self.value):
+            child_all.append(self)
+        return child_all
+
     def map_mut(self, fn: Callable[[T], T]) -> None:
         self.value = fn(self.value)
 
