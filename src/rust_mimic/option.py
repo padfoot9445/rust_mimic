@@ -1,8 +1,9 @@
 from abc import abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Literal, TypeIs, cast
+from typing import Any, Literal, Never, Self, TypeIs
 
+from rust_mimic import NullableCell
 from rust_mimic.composable import Composable
 from rust_mimic.functor import MutFunctor
 
@@ -11,11 +12,11 @@ def is_some[T](x: Option[T]) -> TypeIs[Some[T]]:
     return x.is_some()
 
 
-def is_null[T](x: Option[T]) -> TypeIs[Null[T]]:
+def is_null[T](x: Option[T]) -> TypeIs[Null]:
     return x.is_null()
 
 
-type Option[T] = Some[T] | Null[T]
+type Option[T] = Some[T] | Null
 
 
 @dataclass
@@ -83,14 +84,21 @@ class Some[T](_Option[T]):
 
 
 @dataclass
-class Null[T](_Option[T]):
-    def _null[V](self) -> Null[V]:  # pyright: ignore[reportInvalidTypeVarUse]
-        return cast(Null[V], self)
+class Null(_Option[Any]):
+    _singleton_instance = NullableCell[Self]()
 
-    def map[V](self, fn: Callable[[T], V]) -> Null[V]:
+    def __new__(cls: type[Self]) -> Self:
+        return cls._singleton_instance.get_or_init(
+            lambda: super(Null, cls).__new__(cls)
+        )
+
+    def _null(self) -> Null:  # pyright: ignore[reportInvalidTypeVarUse]
+        return self
+
+    def map[V](self, fn: Callable[[Any], V]) -> Null:
         return self._null()
 
-    def map_mut(self, fn: Callable[[T], T]) -> None:
+    def map_mut(self, fn: Callable[[Any], Any]) -> None:
         return None
 
     def is_some(self) -> Literal[False]:
@@ -99,19 +107,19 @@ class Null[T](_Option[T]):
     def is_null(self) -> Literal[True]:
         return True
 
-    def unwrap(self, message: str = "") -> T:
+    def unwrap(self, message: str = "") -> Never:
         raise ValueError(message)
 
-    def unwrap_or_else(self, fn: Callable[[], T]) -> T:
+    def unwrap_or_else[T](self, fn: Callable[[], T]) -> T:
         return fn()
 
     def match[TSome, TNull](
-        self, some: Callable[[T], TSome], null: Callable[[], TNull]
+        self, some: Callable[[Any], TSome], null: Callable[[], TNull]
     ) -> TNull:
         return null()
 
-    def and_then[V](self, fn: Callable[[T], Option[V]]) -> Option[V]:
+    def and_then[V](self, fn: Callable[[Any], Option[V]]) -> Null:
         return self._null()
 
-    def or_else(self, fn: Callable[[], Option[T]]) -> Option[T]:
+    def or_else[T](self, fn: Callable[[], Option[T]]) -> Option[T]:
         return fn()

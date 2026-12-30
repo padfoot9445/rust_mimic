@@ -17,7 +17,7 @@ def test_some_predicates(value: object) -> None:
 
 
 def test_null_predicates() -> None:
-    opt: Null[int] = Null()
+    opt: Null = Null()
     assert opt.is_some() is False
     assert opt.is_null() is True
     assert is_some(opt) is False
@@ -48,7 +48,7 @@ def test_map_does_not_flatten() -> None:
 
 def test_map_on_null_skips_fn() -> None:
     fn = Mock()
-    opt: Null[int] = Null()
+    opt: Null = Null()
     assert opt.map(fn) is opt
     fn.assert_not_called()
 
@@ -61,7 +61,7 @@ def test_map_mut_updates_in_place() -> None:
 
 
 def test_map_mut_on_null_skips_fn() -> None:
-    opt: Null[int] = Null()
+    opt: Null = Null()
     fn = Mock()
     assert opt.map_mut(fn) is None
     assert opt == Null()
@@ -89,7 +89,7 @@ def test_functor_composition_law() -> None:
         return x * 2
 
     assert Some(3).map(f).map(g) == Some(3).map(lambda x: g(f(x)))
-    assert Null[int]().map(f).map(g) == Null[int]().map(lambda x: g(f(x)))
+    assert Null().map(f).map(g) == Null().map(lambda x: g(f(x)))
 
 
 def test_equality() -> None:
@@ -100,7 +100,7 @@ def test_equality() -> None:
     assert Some(1) != 1
 
 
-@pytest.mark.parametrize("opt", [Some(1), Null[int]()])
+@pytest.mark.parametrize("opt", [Some(1), Null()])
 def test_instances_are_unhashable(opt: Option[object]) -> None:
     # Documents current behaviour of a non-frozen dataclass.
     with pytest.raises(TypeError):
@@ -159,12 +159,12 @@ def test_some_branches_to_some_handler(method: str) -> None:
 @pytest.mark.parametrize("method", ["match", "map_or_else"])
 def test_null_branches_to_null_handler(method: str) -> None:
     some, null = Mock(), Mock(return_value="n")
-    assert getattr(Null[object](), method)(some, null) == "n"
+    assert getattr(Null(), method)(some, null) == "n"
     some.assert_not_called()
     null.assert_called_once_with()
 
 
-@pytest.mark.parametrize("result", [Some("x"), Null[str]()])
+@pytest.mark.parametrize("result", [Some("x"), Null()])
 def test_some_and_then_returns_fn_result_unwrapped(result: Option[object]) -> None:
     fn = Mock(return_value=result)
     assert Some(1).and_then(fn) is result
@@ -172,7 +172,7 @@ def test_some_and_then_returns_fn_result_unwrapped(result: Option[object]) -> No
 
 
 def test_null_and_then_skips_fn() -> None:
-    opt: Null[int] = Null()
+    opt: Null = Null()
     fn = Mock()
     assert opt.and_then(fn) is opt
     fn.assert_not_called()
@@ -184,7 +184,7 @@ def test_some_or_else_returns_self_and_skips_fn() -> None:
     fn.assert_not_called()
 
 
-@pytest.mark.parametrize("result", [Some(2), Null[int]()])
+@pytest.mark.parametrize("result", [Some(2), Null()])
 def test_null_or_else_returns_fn_result(result: Option[object]) -> None:
     fn = Mock(return_value=result)
     assert Null().or_else(fn) is result
@@ -199,6 +199,6 @@ def test_and_then_monad_laws() -> None:
         return Some(x * 2) if x > 0 else Null()
 
     assert Some(3).and_then(f) == f(3)
-    for m in (Some(3), Some(-3), Null[int]()):
+    for m in (Some(3), Some(-3), Null()):
         assert m.and_then(Some) == m
         assert m.and_then(f).and_then(g) == m.and_then(lambda x: f(x).and_then(g))

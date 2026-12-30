@@ -22,7 +22,7 @@ class LinkedListLeaf[T](LinkedList[T]):
     def child(self):
         return self
 
-    def find(self, predicate: Callable[[T], bool]) -> Null[LinkedListNode[T]]:
+    def find(self, predicate: Callable[[T], bool]) -> Null:
         return Null()
 
     def _find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]:
