@@ -30,7 +30,7 @@ class NullableCell[T](MutFunctor[T], Composable):
     def map[V](self, fn: Callable[[T], V]):
         return NullableCell(fn(self._value) if self._value is not MISSING else MISSING)
 
-    def map_mut(self, fn: Callable[[T], T]) -> None:
+    def map_mut(self, fn: Callable[[T], T]):
         self._value = fn(self._value) if self._value is not MISSING else MISSING
 
     def get_or_insert(self, value: T) -> T:
@@ -69,6 +69,7 @@ class NullableCell[T](MutFunctor[T], Composable):
 
     def take_if(self, predicate: Callable[[T], bool]) -> Option[T]:
         if self._value is not MISSING and predicate(self._value):
-            self._value, tmp = MISSING, self._value
+            tmp = self._value
+            self._value = MISSING
             return Some(tmp)
         return Null()

@@ -239,7 +239,7 @@ def test_failures_report_message_and_payload(
 
 def test_expect_err_requires_a_message() -> None:
     with pytest.raises(TypeError):
-        Err("e").expect_err()  # pyright: ignore[reportCallIssue]
+        Err("e").expect_err()  # pyright: ignore[reportCallIssue] # type: ignore[call-arg]
 
 
 def test_unwrap_or_else() -> None:

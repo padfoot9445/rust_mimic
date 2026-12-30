@@ -56,11 +56,11 @@ def test_get_does_not_copy_the_stored_object() -> None:
 @pytest.mark.parametrize(
     "clone",
     [
-        lambda x: type(x)(),  # type: ignore
+        lambda x: type(x)(),
         copy.copy,
         copy.deepcopy,
-        lambda x: pickle.loads(pickle.dumps(x)),  # type: ignore
-    ],  # type: ignore
+        lambda x: pickle.loads(pickle.dumps(x)),
+    ],
     ids=["construct", "copy", "deepcopy", "pickle"],
 )
 def test_null_stays_a_singleton(clone: Callable[[Null], Null]) -> None:

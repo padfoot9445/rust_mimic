@@ -16,7 +16,7 @@ def test_returns_falsy_match(value: Literal[0, False, ""] | None):
 
 
 def test_stops_at_first_match():
-    predicate = Mock(side_effect=lambda x: x == 2)  # type: ignore
+    predicate = Mock(side_effect=lambda x: x == 2)
     make(1, 2, 3).find(predicate)
     assert predicate.call_args_list == [call(1), call(2)]
 

@@ -1,0 +1,36 @@
+# Local hooks run through uv, so tool versions match uv.lock and CI.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format
+        language: system
+        types_or: [python, pyi]
+
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --locked ruff check
+        language: system
+        types_or: [python, pyi]
+
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy src tests
+        language: system
+        pass_filenames: false
+        files: '(\.py|\.pyi|pyproject\.toml|uv\.lock)$'
+
+      - id: pyright
+        name: pyright
+        entry: uv run --locked pyright
+        language: system
+        pass_filenames: false
+        files: '(\.py|\.pyi|pyproject\.toml|uv\.lock)$'
+
+      - id: pytest
+        name: pytest
+        entry: uv run --locked pytest
+        language: system
+        pass_filenames: false
+        files: '(\.py|\.pyi|pyproject\.toml|uv\.lock)$'

@@ -182,9 +182,7 @@ class TestNullableCell:
     def test_map_mut(self) -> None:
         cell: NullableCell[int] = NullableCell(10)
 
-        result: None = cell.map_mut(lambda x: x * 2)
-
-        assert result is None
+        assert cell.map_mut(lambda x: x * 2) is None
         assert cell.get().unwrap() == 20
 
     def test_map_mut_uninitialized_cell(self) -> None:

@@ -60,7 +60,7 @@ def test_map_on_null_skips_fn() -> None:
 def test_exceptions_propagate_and_value_is_unchanged(method: str) -> None:
     opt = Some(1)
     with pytest.raises(ZeroDivisionError):
-        getattr(opt, method)(lambda x: x / 0)  # type: ignore
+        getattr(opt, method)(lambda x: x / 0)
     assert opt == Some(1)
 
 
@@ -89,10 +89,8 @@ def test_equality() -> None:
 
 
 @pytest.mark.parametrize("opt", [Some(1), Null()])
-def test_instances_are_unhashable(opt: Option[object]) -> None:
-    # Documents current behaviour of a non-frozen dataclass.
-    with pytest.raises(TypeError):
-        hash(opt)
+def test_instances_are_hashable(opt: Option[object]) -> None:
+    hash(opt)
 
 
 def test_pattern_matching() -> None:

@@ -66,6 +66,7 @@ class OnceCell[T](Functor[T], Composable):
 
     def take_if(self, predicate: Callable[[T], bool]) -> Option[T]:
         if self._value is not MISSING and predicate(self._value):
-            self._value, tmp = MISSING, self._value
+            tmp = self._value
+            self._value = MISSING
             return Some(tmp)
         return Null()
