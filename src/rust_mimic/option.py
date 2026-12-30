@@ -8,11 +8,11 @@ from rust_mimic.functor import MutFunctor
 
 
 def is_some[T](x: Option[T]) -> TypeIs[Some[T]]:
-    return isinstance(x, Some)
+    return x.is_some()
 
 
 def is_null[T](x: Option[T]) -> TypeIs[Null[T]]:
-    return isinstance(x, Null)
+    return x.is_null()
 
 
 type Option[T] = Some[T] | Null[T]
