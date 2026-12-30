@@ -2,7 +2,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Literal
 
-from rust_mimic.linked_list._linked_list import LinkedList
+from rust_mimic.linked_list._linked_list import LinkedList, is_node
 from rust_mimic.option import Option, Some
 
 
@@ -20,11 +20,15 @@ class LinkedListNode[T](LinkedList[T]):
         self._child = value
 
     def map[V](self, fn: Callable[[T], V]) -> LinkedListNode[V]:
-        return LinkedListNode(fn(self.value), self.child.map(fn))
+        out = LinkedList.from_iterable(map(fn, self))
+        assert isinstance(out, LinkedListNode)
+        return out
 
     def __iter__(self) -> Iterator[T]:
-        yield self.value
-        yield from self.child
+        cursor = self
+        while is_node(cursor):
+            yield cursor.value
+            cursor = cursor.child
 
     def find(self, predicate: Callable[[T], bool]) -> Option[LinkedListNode[T]]:
         if predicate(self.value):
