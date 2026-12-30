@@ -17,11 +17,7 @@ class NullableCell[T](MutFunctor[T], Composable):
     def set(self, value: T):
         self._value = value
 
-    def get(self) -> T:
-        assert self._value is not MISSING
-        return self._value
-
-    def try_get(self) -> Option[T]:
+    def get(self) -> Option[T]:
         if self._value is MISSING:
             return Null()
         return Some(self._value)
@@ -62,12 +58,12 @@ class NullableCell[T](MutFunctor[T], Composable):
         return value
 
     def replace(self, value: T) -> Option[T]:
-        tmp = self.try_get()
+        tmp = self.get()
         self._value = value
         return tmp
 
     def take(self) -> Option[T]:
-        tmp = self.try_get()
+        tmp = self.get()
         self._value = MISSING
         return tmp
 
