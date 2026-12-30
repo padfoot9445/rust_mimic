@@ -2,6 +2,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from rust_mimic.linked_list._linked_list import LinkedList
+from rust_mimic.option import Option, Some
 
 
 @dataclass
@@ -24,8 +25,8 @@ class LinkedListNode[T](LinkedList[T]):
         yield self.value
         yield from self.child
 
-    def try_find(self, predicate: Callable[[T], bool]) -> LinkedListNode[T] | None:
+    def find(self, predicate: Callable[[T], bool]) -> Option[LinkedListNode[T]]:
         if predicate(self.value):
-            return self
+            return Some(self)
         else:
-            return self.child.try_find(predicate)
+            return self.child.find(predicate)
