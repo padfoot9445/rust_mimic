@@ -35,10 +35,14 @@ class LinkedList[T](Functor[T], Composable, Iterable[T]):
 
     @abstractmethod
     def find(self, predicate: Callable[[T], bool]) -> Option[LinkedListNode[T]]: ...
+    def traverse(self) -> Iterable[LinkedListNode[T]]:
+        cursor = self
+        while is_node(cursor):
+            yield cursor
+            cursor = cursor.child
+
     def find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]:
-        x = self._find_all(predicate)
-        x.reverse()
-        return x
+        return list(filter(lambda x: predicate(x.value), self.traverse()))
 
     @abstractmethod
     def _find_all(self, predicate: Callable[[T], bool]) -> list[LinkedListNode[T]]: ...

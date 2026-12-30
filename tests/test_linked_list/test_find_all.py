@@ -77,7 +77,6 @@ def test_propagates_predicate_exception() -> None:
         make(1, 0).find_all(lambda x: 1 / x > 0)
 
 
-@pytest.mark.xfail
 def test_handles_list_longer_than_recursion_limit() -> None:
     size = sys.getrecursionlimit() * 2
     matches = make(*range(size)).find_all(is_even)
