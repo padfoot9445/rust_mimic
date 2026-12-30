@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from rust_mimic import Some
-from rust_mimic.nullable_cell import NullableCell
+from rust_mimic.cells.nullable_cell import NullableCell
 from rust_mimic.option import Null, Option
 from rust_mimic.result import Err, Ok, Result
 

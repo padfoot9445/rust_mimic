@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from rust_mimic import LinkedList, LinkedListLeaf
+from rust_mimic.linked_list import LinkedList, LinkedListLeaf
 
 
 def make[T](*items: T) -> LinkedList[T]:

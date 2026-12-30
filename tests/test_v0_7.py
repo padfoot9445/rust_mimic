@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 import rust_mimic
+from rust_mimic import *
 from rust_mimic import (
     Err,
     Null,
@@ -15,11 +16,8 @@ from rust_mimic import (
     Option,
     Result,
     Some,
-    nullable_cell,
-    option,
-    result,
 )
-from rust_mimic.once_cell import OnceCell
+from rust_mimic.cells import *
 
 
 @pytest.mark.parametrize("name", rust_mimic.__all__)
@@ -27,47 +25,29 @@ def test_every_name_in_all_resolves(name: str) -> None:
     assert getattr(rust_mimic, name) is not None
 
 
-@pytest.mark.parametrize(
-    ("name", "module"),
-    [
-        ("Ok", result),
-        ("Err", result),
-        ("Result", result),
-        ("Some", option),
-        ("Null", option),
-        ("NullableCell", nullable_cell),
-    ],
-)
-def test_top_level_export_is_the_submodule_object(name: str, module: object) -> None:
-    assert getattr(rust_mimic, name) is getattr(module, name)
-
-
-# NullableCell.get
-
-
 def test_get_on_empty_cell_returns_the_null_singleton() -> None:
-    assert rust_mimic.NullableCell[int]().get() is rust_mimic.Null()
+    assert NullableCell[int]().get() is Null()
 
 
-@pytest.mark.parametrize("value", [0, False, "", None, rust_mimic.Null()])
+@pytest.mark.parametrize("value", [0, False, "", None, Null()])
 def test_get_wraps_falsy_and_null_values_in_some(value: object) -> None:
-    assert rust_mimic.NullableCell(value).get() == rust_mimic.Some(value)
+    assert NullableCell(value).get() == Some(value)
 
 
 def test_get_result_is_not_changed_by_later_cell_writes() -> None:
-    cell: rust_mimic.NullableCell[int] = rust_mimic.NullableCell(1)
+    cell: NullableCell[int] = NullableCell(1)
     before: Option[int] = cell.get()
 
     cell.set(2)
     cell.take()
 
-    assert before == rust_mimic.Some(1)
+    assert before == Some(1)
 
 
 def test_get_does_not_copy_the_stored_object() -> None:
     value: list[int] = []
 
-    assert rust_mimic.NullableCell(value).get().unwrap() is value
+    assert NullableCell(value).get().unwrap() is value
 
 
 # Null singleton

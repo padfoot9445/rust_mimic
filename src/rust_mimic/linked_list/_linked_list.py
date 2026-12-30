@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import TypeIs
 
-from rust_mimic.cell import Composable
+from rust_mimic.cells.cell import Composable
 from rust_mimic.functor import Functor
 from rust_mimic.option import Option
 lazy from rust_mimic.linked_list._linked_list_leaf import LinkedListLeaf

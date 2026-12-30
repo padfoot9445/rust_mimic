@@ -11,7 +11,7 @@ from typing import (
     overload,
 )
 
-from rust_mimic.once_cell import OnceCell
+from rust_mimic.cells.once_cell import OnceCell
 lazy from rust_mimic.composable import Composable
 lazy from rust_mimic.functor import Functor
 lazy from rust_mimic.result import Err, Ok, Result
