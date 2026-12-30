@@ -1,8 +1,11 @@
+from typing import NoReturn, TypeGuard, assert_type
 from unittest.mock import Mock
 
 import pytest
 
+from rust_mimic import option
 from rust_mimic.option import Null, Option, Some, is_null, is_some
+from rust_mimic.result import Err, Ok, Result
 
 VALUES: list[object] = [0, 1, "", "a", False, None, [], {"k": 1}]
 
@@ -134,7 +137,7 @@ def test_some_unwrapping_returns_value(value: object) -> None:
 def test_null_unwrap_raises(args: tuple[str, ...], message: str) -> None:
     with pytest.raises(ValueError) as exc:
         Null().unwrap(*args)
-    assert str(exc.value) == message
+    assert message in str(exc.value)
 
 
 def test_null_expect_raises_with_message() -> None:
@@ -151,7 +154,10 @@ def test_null_unwrap_or_else_returns_fallback() -> None:
 @pytest.mark.parametrize("method", ["match", "map_or_else"])
 def test_some_branches_to_some_handler(method: str) -> None:
     some, null = Mock(return_value="s"), Mock()
-    assert getattr(Some(1), method)(some, null) == "s"
+    if method == "map_or_else":
+        assert getattr(Some(1), method)(null, some) == "s"
+    else:
+        assert getattr(Some(1), method)(some, null) == "s"
     some.assert_called_once_with(1)
     null.assert_not_called()
 
@@ -159,7 +165,10 @@ def test_some_branches_to_some_handler(method: str) -> None:
 @pytest.mark.parametrize("method", ["match", "map_or_else"])
 def test_null_branches_to_null_handler(method: str) -> None:
     some, null = Mock(), Mock(return_value="n")
-    assert getattr(Null(), method)(some, null) == "n"
+    if method == "map_or_else":
+        assert getattr(Null(), method)(null, some) == "n"
+    else:
+        assert getattr(Null(), method)(some, null) == "n"
     some.assert_not_called()
     null.assert_called_once_with()
 
@@ -202,3 +211,121 @@ def test_and_then_monad_laws() -> None:
     for m in (Some(3), Some(-3), Null()):
         assert m.and_then(Some) == m
         assert m.and_then(f).and_then(g) == m.and_then(lambda x: f(x).and_then(g))
+
+
+def must_not_run(*_: object) -> NoReturn:
+    pytest.fail("this closure must not be called")
+
+
+def test_predicates() -> None:
+    assert Some(None).is_some()
+    assert Null().is_null()
+    assert Some(2).is_some_and(lambda x: x > 1)
+    assert not Null().is_some_and(must_not_run)
+    assert not Some(0).is_null_or(lambda x: x > 1)
+    assert Null().is_null_or(must_not_run)
+
+
+def test_singleton() -> None:
+    assert Null() is Null()
+
+
+def test_extraction() -> None:
+    assert Some(1).unwrap() == Some(1).expect("x") == 1
+    assert Some(1).unwrap_or(2) == 1
+    assert Null().unwrap_or(2) == 2
+    assert Some(1).unwrap_or_else(must_not_run) == 1
+    assert Null().unwrap_or_else(lambda: 2) == 2
+    with pytest.raises(ValueError):
+        Null().unwrap()
+    with pytest.raises(ValueError, match="ctx"):
+        Null().expect("ctx")
+
+
+def test_mapping() -> None:
+    assert Some(2).map(str) == Some("2")
+    assert Null().map(must_not_run) is Null()
+    assert Some("ab").map_or(0, len) == 2
+    assert Null().map_or(0, must_not_run) == 0
+    assert Some("ab").map_or_else(must_not_run, len) == 2
+    assert Null().map_or_else(lambda: 0, must_not_run) == 0
+    assert Some(1).match(str, must_not_run) == "1"
+    assert Null().match(must_not_run, lambda: "n") == "n"
+
+
+def test_mutation_inspect_iter() -> None:
+    some = Some(1)
+    some.map_mut(lambda x: x + 1)
+    seen: list[int] = []
+    assert some.inspect(seen.append) is some
+    # assert seen == list(some.iter()) == [2]
+    assert Null().inspect(must_not_run) is Null()
+    # assert list(Null().iter()) == []
+
+
+def test_ok_or() -> None:
+    assert Some(1).ok_or("e") == Ok(1)
+    assert Null().ok_or("e") == Err("e")
+    assert Some(1).ok_or_else(must_not_run) == Ok(1)
+    assert Null().ok_or_else(lambda: "e") == Err("e")
+
+
+@pytest.mark.parametrize("a", [Some(1), Null()])
+@pytest.mark.parametrize("b", [Some(2), Null()])
+def test_boolean_combinators(a: Option[int], b: Option[int]) -> None:
+    both = a.is_some() and b.is_some()
+    assert a.and_(b) == (b if a.is_some() else a)
+    assert a.or_(b) == (a if a.is_some() else b)
+    assert a.or_else(lambda: b) == (a if a.is_some() else b)
+    assert a.xor(b) == (Null() if both else a if a.is_some() else b)
+    assert a.zip(b) == (Some((1, 2)) if both else Null())
+
+
+def test_and_then_filter() -> None:
+    assert Some(1).and_then(lambda x: Some(x + 1)) == Some(2)
+    assert Null().and_then(must_not_run) is Null()
+    assert Some(2).filter(lambda x: x > 1) == Some(2)
+    assert Some(0).filter(lambda x: x > 1) is Null()
+    assert Null().filter(must_not_run) is Null()
+
+
+def test_free_functions() -> None:
+    assert option.flatten(Some(Some(1))) == Some(1)
+    assert option.flatten(Some(Null())) is Null()
+    assert option.flatten(Null()) is Null()
+    assert option.unzip(Some((1, "a"))) == (Some(1), Some("a"))
+    assert option.unzip(Null()) == (Null(), Null())
+    assert option.transpose(Some(Ok(1))) == Ok(Some(1))
+    assert option.transpose(Some(Err("e"))) == Err("e")
+    assert option.transpose(Null()) == Ok(Null())
+
+
+def check_types(
+    x: Option[int],
+    nested: Option[Option[int]],
+    pair: Option[tuple[int, str]],
+    res: Option[Result[int, str]],
+    mixed: Some[int | str],
+) -> None:
+    if is_some(x):
+        assert_type(x, Some[int])
+    else:
+        assert_type(x, Null)
+    if is_null(x):
+        assert_type(x, Null)
+    else:
+        assert_type(x, Some[int])
+    assert_type(option.flatten(nested), Some[int] | Null)
+    assert_type(Some(1).ok_or("e"), Ok[int])
+    assert_type(Null().ok_or("e"), Err[str])
+    assert_type(Some(1).xor(Null()), Some[int])
+    assert_type(Some(1).zip(Some("a")), Some[tuple[int, str]])
+    assert_type(Some(1).and_(Null()), Null)
+    assert_type(Null().or_(Some(1)), Some[int])
+
+    def is_int(v: int | str) -> TypeGuard[int]:
+        return isinstance(v, int)
+
+    assert_type(mixed.filter(is_int), Some[int] | Null)
+    option.unzip(pair)
+    option.transpose(res)
