@@ -11,7 +11,7 @@ from typing import (
     overload,
 )
 
-lazy from rust_mimic import NullableCell
+from rust_mimic.once_cell import OnceCell
 lazy from rust_mimic.composable import Composable
 lazy from rust_mimic.functor import MutFunctor
 lazy from rust_mimic.result import Err, Ok, Result
@@ -297,7 +297,7 @@ class Some[T](_Option[T]):
 
 @dataclass
 class Null(_Option[Any]):
-    _singleton_instance = NullableCell[Self]()
+    _singleton_instance = OnceCell[Self]()
 
     def __new__(cls: type[Self]) -> Self:
         return cls._singleton_instance.get_or_init(
