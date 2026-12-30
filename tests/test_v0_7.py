@@ -64,14 +64,6 @@ def test_get_result_is_not_changed_by_later_cell_writes() -> None:
     assert before == rust_mimic.Some(1)
 
 
-def test_mutating_the_returned_some_does_not_change_the_cell() -> None:
-    cell: rust_mimic.NullableCell[int] = rust_mimic.NullableCell(1)
-
-    cell.get().map_mut(lambda x: x + 1)
-
-    assert cell.get() == rust_mimic.Some(1)
-
-
 def test_get_does_not_copy_the_stored_object() -> None:
     value: list[int] = []
 

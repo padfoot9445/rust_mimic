@@ -13,7 +13,7 @@ from typing import (
 
 from rust_mimic.once_cell import OnceCell
 lazy from rust_mimic.composable import Composable
-lazy from rust_mimic.functor import MutFunctor
+lazy from rust_mimic.functor import Functor
 lazy from rust_mimic.result import Err, Ok, Result
 
 
@@ -81,7 +81,7 @@ type Option[T] = Some[T] | Null
 
 
 @dataclass
-class _Option[T](MutFunctor[T], Composable):
+class _Option[T](Functor[T], Composable):
     @abstractmethod
     def map[V](self, fn: Callable[[T], V]) -> Option[V]: ...
     @abstractmethod
@@ -173,9 +173,6 @@ class Some[T](_Option[T]):
 
     def map[V](self, fn: Callable[[T], V]) -> Some[V]:
         return Some(fn(self.value))
-
-    def map_mut(self, fn: Callable[[T], T]) -> None:
-        self.value = fn(self.value)
 
     def is_some(self) -> Literal[True]:
         return True
@@ -306,9 +303,6 @@ class Null(_Option[Any]):
 
     def map(self, fn: Callable[[Any], Any]) -> Self:
         return self
-
-    def map_mut(self, fn: Callable[[Any], Any]) -> None:
-        return None
 
     def is_some(self) -> Literal[False]:
         return False

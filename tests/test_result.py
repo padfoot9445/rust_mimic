@@ -84,22 +84,6 @@ def test_map_err() -> None:
     assert Ok(1).map_err(must_not_run) == Ok(1)
 
 
-def test_map_mut() -> None:
-    ok, err = Ok(1), Err("e")
-    ok.map_mut(lambda x: x + 1)
-    err.map_mut(must_not_run)
-    assert ok == Ok(2)
-    assert err == Err("e")
-
-
-def test_map_mut_err() -> None:
-    ok, err = Ok(1), Err("e")
-    ok.map_mut_err(must_not_run)
-    err.map_mut_err(str.upper)
-    assert ok == Ok(1)
-    assert err == Err("E")
-
-
 def test_match() -> None:
     assert (
         Ok(2).match(

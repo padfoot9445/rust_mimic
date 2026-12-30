@@ -56,22 +56,7 @@ def test_map_on_null_skips_fn() -> None:
     fn.assert_not_called()
 
 
-def test_map_mut_updates_in_place() -> None:
-    opt = Some(2)
-    alias = opt
-    assert opt.map_mut(lambda x: x * 10) is None
-    assert alias == Some(20)
-
-
-def test_map_mut_on_null_skips_fn() -> None:
-    opt: Null = Null()
-    fn = Mock()
-    assert opt.map_mut(fn) is None
-    assert opt == Null()
-    fn.assert_not_called()
-
-
-@pytest.mark.parametrize("method", ["map", "map_mut"])
+@pytest.mark.parametrize("method", ["map"])
 def test_exceptions_propagate_and_value_is_unchanged(method: str) -> None:
     opt = Some(1)
     with pytest.raises(ZeroDivisionError):
@@ -255,7 +240,6 @@ def test_mapping() -> None:
 
 def test_mutation_inspect_iter() -> None:
     some = Some(1)
-    some.map_mut(lambda x: x + 1)
     seen: list[int] = []
     assert some.inspect(seen.append) is some
     # assert seen == list(some.iter()) == [2]

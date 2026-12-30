@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Literal, Never, Self, TypeIs
 
 from rust_mimic.composable import Composable
-from rust_mimic.functor import MutFunctor
+from rust_mimic.functor import Functor
 from rust_mimic.option import Null, Option, Some
 
 
@@ -26,9 +26,7 @@ type Result[T, E] = Ok[T] | Err[E]
 
 
 @dataclass
-class _Result[T, E](MutFunctor[T], Composable):
-    @abstractmethod
-    def map_mut_err(self, fn: Callable[[E], E]) -> None: ...
+class _Result[T, E](Functor[T], Composable):
     @abstractmethod
     def and_[V](self, other: Result[V, E]) -> Result[V, E]: ...
     @abstractmethod
@@ -85,9 +83,6 @@ class Ok[T](_Result[T, Any]):
     def map[V](self, fn: Callable[[T], V]) -> Ok[V]:
         return Ok(fn(self.value))
 
-    def map_mut(self, fn: Callable[[T], T]) -> None:
-        self.value = fn(self.value)
-
     def is_ok(self) -> Literal[True]:
         return True
 
@@ -139,9 +134,6 @@ class Ok[T](_Result[T, Any]):
     def unwrap_err(self, message: str = "") -> Never:
         raise ValueError(f"Attempted unwrap_err on {self}, message: {message}")
 
-    def map_mut_err(self, fn: Callable[[Any], Any]) -> None:
-        return None
-
     def into_ok(self) -> T:
         return self.value
 
@@ -152,9 +144,6 @@ class Err[E](_Result[Any, E]):
 
     def map[V](self, fn: Callable[[Any], V]) -> Err[E]:
         return self
-
-    def map_mut(self, fn: Callable[[Any], Any]) -> None:
-        return None
 
     def is_ok(self) -> Literal[False]:
         return False
@@ -178,9 +167,6 @@ class Err[E](_Result[Any, E]):
 
     def or_else[T, F](self, fn: Callable[[E], Result[T, F]]) -> Result[T, F]:
         return fn(self.value)
-
-    def map_mut_err(self, fn: Callable[[E], E]) -> None:
-        self.value = fn(self.value)
 
     def and_(self, other: Result[Any, E]) -> Self:
         return self
